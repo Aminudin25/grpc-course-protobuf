@@ -176,7 +176,7 @@ const file_chat_chat_proto_rawDesc = "" +
 	"\vChatService\x126\n" +
 	"\vSendMessage\x12\x11.chat.ChatMessage\x1a\x12.chat.ChatResponse(\x01\x12B\n" +
 	"\x0eReceiveMessage\x12\x1b.chat.ReceiveMessageRequest\x1a\x11.chat.ChatMessage0\x01\x120\n" +
-	"\x04Chat\x12\x11.chat.ChatMessage\x1a\x11.chat.ChatMessage(\x010\x01B\x1eZ\x1cgrpc-course-protobuf/pb;chatb\x06proto3"
+	"\x04Chat\x12\x11.chat.ChatMessage\x1a\x11.chat.ChatMessage(\x010\x01B\x1eZ\x1cgrpc-course-protobuf/pb/chatb\x06proto3"
 
 var (
 	file_chat_chat_proto_rawDescOnce sync.Once

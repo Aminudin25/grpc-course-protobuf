@@ -9,7 +9,7 @@ package order
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	product "grpc-course-protobuf/ecommerce/product"
+	product "grpc-course-protobuf/pb/ecommerce/product"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -90,7 +90,7 @@ const file_ecommerce_order_order_proto_rawDesc = "" +
 	"\x05Order\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x16\n" +
 	"\x06number\x18\x02 \x01(\tR\x06number\x126\n" +
-	"\bproducts\x18\x03 \x03(\v2\x1a.ecommerce.product.ProductR\bproductsB&Z$grpc-course-protobuf/ecommerce/orderb\x06proto3"
+	"\bproducts\x18\x03 \x03(\v2\x1a.ecommerce.product.ProductR\bproductsB)Z'grpc-course-protobuf/pb/ecommerce/orderb\x06proto3"
 
 var (
 	file_ecommerce_order_order_proto_rawDescOnce sync.Once

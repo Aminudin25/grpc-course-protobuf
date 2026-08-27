@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package chat;
+
+// supaya bisa di generate ke bahasa Go, kita perlu menambahkan option go_package
+option go_package = "grpc-course-protobuf/pb/chat";
+
+service ChatService {
+    rpc SendMessage(stream ChatMessage) returns (ChatResponse); // Client Streaming = banyak request, satu response
+    rpc ReceiveMessage(ReceiveMessageRequest) returns (stream ChatMessage); // Server Streaming = satu request, banyak response
+    rpc Chat(stream ChatMessage) returns (stream ChatMessage); // Bidirectional Streaming = banyak request, banyak response
+}
+
+
+message ChatMessage {
+    int64 user_id = 1;
+    string content = 2;
+}
+
+message ChatResponse {
+    string message = 1;
+}
+
+message ReceiveMessageRequest {
+    int64 user_id = 1;
+}

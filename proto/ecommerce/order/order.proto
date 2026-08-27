@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package ecommerce.order;
+
+option go_package = "grpc-course-protobuf/pb/ecommerce/order";
+
+import "ecommerce/product/product.proto";
+
+message Order {
+    int64 id = 1;
+    string number = 2;
+    repeated ecommerce.product.Product products = 3;
+}
+
+
+// Folder ecommere/product/product.proto dan ecommerce/order/order.proto memiliki relasi, karena di order.proto terdapat import product.proto. Jadi, di order.proto kita bisa menggunakan message Product yang ada di product.proto.
+
+// Di order.proto kita membuat message Order yang memiliki field products yang merupakan repeated dari message Product. Jadi, setiap order bisa memiliki banyak product.
+
+// ini merupakan contoh relasi antara dua file proto yang berbeda, di mana satu file mengimpor package file lain untuk menggunakan message yang telah didefinisikan di dalamnya.

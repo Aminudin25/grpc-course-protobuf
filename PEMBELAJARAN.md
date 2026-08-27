@@ -132,9 +132,35 @@ Tulis .proto (message + service)
 Implementasikan interface Server di kode Go, jalankan dengan google.golang.org/grpc
 ```
 
-## 7. Status Saat Ini
+## 7. Restrukturisasi Folder & Setup Go Module
 
-- [x] `chat/chat.proto` sudah punya `option go_package` dan berhasil di-generate → `pb/chat/chat.pb.go` & `pb/chat/chat_grpc.pb.go`.
-- [ ] Tambahkan `option go_package` lalu generate untuk `user/user.proto`, `ecommerce/product/product.proto`, `ecommerce/order/order.proto`.
+Semua file `.proto` dipindahkan ke satu folder `proto/` (sebelumnya tersebar di root: `chat/`, `user/`, `ecommerce/`), supaya source `.proto` terpisah jelas dari hasil generate (`pb/`):
+
+```
+proto/chat/chat.proto
+proto/user/user.proto
+proto/ecommerce/product/product.proto
+proto/ecommerce/order/order.proto
+```
+
+Konsekuensinya, perintah generate berubah `--proto_path`-nya jadi mengarah ke `proto/`:
+
+```
+protoc --go_out=./pb --go-grpc_out=./pb --proto_path=./proto --go_opt=paths=source_relative --go-grpc_opt=paths=source_relative proto/chat/chat.proto proto/user/user.proto proto/ecommerce/product/product.proto proto/ecommerce/order/order.proto
+```
+
+`go.mod` juga sudah dibuat (`module grpc-course-protobuf`) dengan dependency `google.golang.org/grpc` — wajib ada supaya file-file `*.pb.go` bisa di-import oleh kode Go lain lewat path seperti `grpc-course-protobuf/pb/chat`.
+
+### Bug yang ditemukan: `go_package` tidak konsisten
+
+`product.proto` dan `order.proto` awalnya punya `go_package` **tanpa prefix `pb/`** (misal `grpc-course-protobuf/ecommerce/product`), padahal file hasil generate-nya tetap fisik ada di `pb/ecommerce/product/` (karena `paths=source_relative` mengikuti struktur folder `.proto`, bukan `go_package`). Akibatnya `order.pb.go` men-generate `import "grpc-course-protobuf/ecommerce/product"` — path yang **tidak match** dengan lokasi file sebenarnya, sehingga Go compiler error `no required module provides package`.
+
+**Pelajaran:** `go_package` harus selalu mencerminkan lokasi fisik file hasil generate relatif terhadap module root, konsisten di semua `.proto` dalam satu project. Sudah diperbaiki jadi `grpc-course-protobuf/pb/ecommerce/product` dan `grpc-course-protobuf/pb/ecommerce/order`, lalu di-generate ulang.
+
+## 8. Status Saat Ini
+
+- [x] Semua `.proto` (`chat`, `user`, `ecommerce/product`, `ecommerce/order`) sudah punya `option go_package` yang konsisten dan berhasil di-generate ke `pb/`.
+- [x] `go.mod` sudah dibuat (`module grpc-course-protobuf`) dengan dependency `google.golang.org/grpc`.
 - [ ] Implementasi server Go yang menjalankan `ChatServiceServer` (unary, client streaming, server streaming, bidirectional streaming).
 - [ ] Implementasi client Go untuk memanggil service tersebut.
+- [ ] Implementasi server & client untuk `UserService` (unary `CreateUser`).

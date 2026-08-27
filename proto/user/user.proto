@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "grpc-course-protobuf/pb/user";
+
+// UserService provides operations for managing users
+service UserService {
+    rpc CreateUser (User) returns (CreateResponse); // Unary = satu request, satu response
+}
+
+message Address {
+    string full_address = 1;
+    string province = 2;
+    string city = 3;
+}
+
+message User {
+    // reserved untuk menyimpan data yang sudah tidak digunakan
+    reserved 8;
+    // string spouse_name = 8;
+    int64 id = 1;
+    string full_name = 2;
+    int64 age = 3;
+    double balance = 4;
+    bool is_active = 5;
+    //nested message for address
+    Address address = 6;
+    // repeated untuk  menyimpan beberapa data
+    repeated string education = 7;
+}
+
+message CreateResponse {
+    string message = 1;
+  
+}

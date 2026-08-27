@@ -107,7 +107,7 @@ const file_ecommerce_product_product_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x14\n" +
 	"\x05price\x18\x04 \x01(\x01R\x05price\x12\x14\n" +
-	"\x05stock\x18\x05 \x01(\x03R\x05stockB(Z&grpc-course-protobuf/ecommerce/productb\x06proto3"
+	"\x05stock\x18\x05 \x01(\x03R\x05stockB+Z)grpc-course-protobuf/pb/ecommerce/productb\x06proto3"
 
 var (
 	file_ecommerce_product_product_proto_rawDescOnce sync.Once
