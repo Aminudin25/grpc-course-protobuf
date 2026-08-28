@@ -2,7 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"grpc-course-protobuf/pb/chat"
+	"io"
 	"log"
 
 	"google.golang.org/grpc"
@@ -19,37 +22,64 @@ func main() {
 		log.Fatal("failed to connect to server", err)
 	}
 
-	// implement client gRpc untuk layanan ChatService
+	// contoh implementasi Server Streaming = satu request , banyak response
 	chatClient := chat.NewChatServiceClient(clientConn)
-	stream, err := chatClient.SendMessage(context.Background())
-	if err != nil {
-		log.Fatal("Failed to send message", err)
-	}
-
-	err = stream.Send(&chat.ChatMessage{
-		UserId:  173040,
-		Content: "Hallo from client",
+	// karena ini akan menerima message dari server, maka gunakan ReceiveMessage
+	stream, err := chatClient.ReceiveMessage(context.Background(), &chat.ReceiveMessageRequest{
+		UserId: 1001,
 	})
-
 	if err != nil {
-		log.Fatal("failed to send via stream 1", err)
+		log.Fatal("failed to send message :", err)
 	}
 
-	err = stream.Send(&chat.ChatMessage{
-		UserId:  183040,
-		Content: "hallo from client 2",
-	})
+	for {
+		msg, err := stream.Recv()
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
 
-	if err != nil {
-		log.Fatal("failed to send via stream 1", err)
+			log.Fatal("failed to recv message :", err)
+		}
+		fmt.Printf("receiv message from %d content %s\n", msg.UserId, msg.Content)
 	}
 
-	res, err := stream.CloseAndRecv()
-	if err != nil {
-		log.Fatal("failed for close and recv")
-	}
+	// ================================================== //
 
-	log.Println("connection is closed. Message :", res.Message)
+	// ================================================= //
+	// // ini contoh penggunaan Client Streaming
+	// // implement client gRpc untuk layanan ChatService
+	// chatClient := chat.NewChatServiceClient(clientConn)
+	// stream, err := chatClient.SendMessage(context.Background())
+	// if err != nil {
+	// 	log.Fatal("Failed to send message", err)
+	// }
+
+	// err = stream.Send(&chat.ChatMessage{
+	// 	UserId:  173040,
+	// 	Content: "Hallo from client",
+	// })
+
+	// if err != nil {
+	// 	log.Fatal("failed to send via stream 1", err)
+	// }
+
+	// err = stream.Send(&chat.ChatMessage{
+	// 	UserId:  183040,
+	// 	Content: "hallo from client 2",
+	// })
+
+	// if err != nil {
+	// 	log.Fatal("failed to send via stream 1", err)
+	// }
+
+	// res, err := stream.CloseAndRecv()
+	// if err != nil {
+	// 	log.Fatal("failed for close and recv")
+	// }
+
+	// log.Println("connection is closed. Message :", res.Message)
+	// =========================================================== //
 
 	// // Membuat klien gRPC untuk layanan UserService
 	// userClient := user.NewUserServiceClient(clientConn)

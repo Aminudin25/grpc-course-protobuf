@@ -45,7 +45,7 @@ func (cs *chatService) SendMessage(stream grpc.ClientStreamingServer[chat.ChatMe
 			return status.Errorf(codes.Unknown, "Error receiving message %v", err)
 		}
 
-		// cek mreceive message dari client
+		// cek receive message dari client
 		log.Printf("Receive message : %s to %d", req.Content, req.UserId)
 	}
 
@@ -57,7 +57,27 @@ func (cs *chatService) SendMessage(stream grpc.ClientStreamingServer[chat.ChatMe
 
 // Server Streaming = satu request, banyak response
 func (cs *chatService) ReceiveMessage(request *chat.ReceiveMessageRequest, stream grpc.ServerStreamingServer[chat.ChatMessage]) error {
-	return status.Error(codes.Unimplemented, "method ReceiveMessage not implemented")
+	log.Printf("Got connection from %d :", request.UserId)
+
+	err := stream.Send(&chat.ChatMessage{
+		UserId:  2001,
+		Content: "Hi from server",
+	})
+
+	if err != nil {
+		return status.Errorf(codes.Unknown, "Error receiving message %v", err)
+	}
+
+	err = stream.Send(&chat.ChatMessage{
+		UserId:  2001,
+		Content: "where are u ?",
+	})
+
+	if err != nil {
+		return status.Errorf(codes.Unknown, "Error receiving message %v", err)
+	}
+
+	return nil
 }
 
 // Bidirectional Streaming = banyak request, banyak response
