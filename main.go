@@ -81,8 +81,33 @@ func (cs *chatService) ReceiveMessage(request *chat.ReceiveMessageRequest, strea
 }
 
 // Bidirectional Streaming = banyak request, banyak response
-func (cs *chatService) Chat(grpc.BidiStreamingServer[chat.ChatMessage, chat.ChatMessage]) error {
-	return status.Error(codes.Unimplemented, "method Chat not implemented")
+func (cs *chatService) Chat(stream grpc.BidiStreamingServer[chat.ChatMessage, chat.ChatMessage]) error {
+
+	// looping karena bisa banyak request & response
+	// tangkap dulu receiv karena bisa saya client mengirimkan duluan
+	for {
+		_, err := stream.Recv()
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
+
+			return status.Errorf(codes.Unknown, "Error receiving message %v", err)
+		}
+
+		// kirim juga balesan atau kirim message
+		err = stream.Send(&chat.ChatMessage{
+			UserId:  2001,
+			Content: "bidirectional-Server : Hallo :) ",
+		})
+
+		if err != nil {
+			return status.Errorf(codes.Unknown, "Error sending message %v", err)
+		}
+
+	}
+
+	return nil
 }
 
 func main() {

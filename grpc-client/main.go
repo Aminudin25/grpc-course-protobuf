@@ -2,10 +2,7 @@ package main
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"grpc-course-protobuf/pb/chat"
-	"io"
 	"log"
 
 	"google.golang.org/grpc"
@@ -21,29 +18,66 @@ func main() {
 	if err != nil {
 		log.Fatal("failed to connect to server", err)
 	}
-
-	// contoh implementasi Server Streaming = satu request , banyak response
 	chatClient := chat.NewChatServiceClient(clientConn)
-	// karena ini akan menerima message dari server, maka gunakan ReceiveMessage
-	stream, err := chatClient.ReceiveMessage(context.Background(), &chat.ReceiveMessageRequest{
-		UserId: 1001,
-	})
+
+	// ====================================== //
+	// contoh implementasi Bidirectional Streaming = banyak request, banyak response
+	stream, err := chatClient.Chat(context.Background())
 	if err != nil {
-		log.Fatal("failed to send message :", err)
+		log.Fatal("failed send message to server", err)
 	}
 
-	for {
-		msg, err := stream.Recv()
-		if err != nil {
-			if errors.Is(err, io.EOF) {
-				break
-			}
+	err = stream.Send(&chat.ChatMessage{
+		UserId:  1001,
+		Content: "bidirectiona-client : hallo from client",
+	})
 
-			log.Fatal("failed to recv message :", err)
-		}
-		fmt.Printf("receiv message from %d content %s\n", msg.UserId, msg.Content)
+	if err != nil {
+		log.Fatal("failed send message-1 to server", err)
 	}
 
+	msg, err := stream.Recv()
+	if err != nil {
+		log.Fatal("failed receive message from server", err)
+	}
+	log.Printf("Got reply from server %d content %s :", msg.GetUserId(), msg.Content)
+
+	err = stream.Send(&chat.ChatMessage{
+		UserId:  1001,
+		Content: "bidirectiona-client : i'm here",
+	})
+
+	if err != nil {
+		log.Fatal("failed send message-2 to server", err)
+	}
+
+	msg, err = stream.Recv()
+	if err != nil {
+		log.Fatal("failed receive message from server", err)
+	}
+	log.Printf("Got reply from server %d content %s :", msg.GetUserId(), msg.Content)
+
+	// // contoh implementasi Server Streaming = satu request , banyak response
+	// chatClient := chat.NewChatServiceClient(clientConn)
+	// // karena ini akan menerima message dari server, maka gunakan ReceiveMessage
+	// stream, err := chatClient.ReceiveMessage(context.Background(), &chat.ReceiveMessageRequest{
+	// 	UserId: 1001,
+	// })
+	// if err != nil {
+	// 	log.Fatal("failed to send message :", err)
+	// }
+
+	// for {
+	// 	msg, err := stream.Recv()
+	// 	if err != nil {
+	// 		if errors.Is(err, io.EOF) {
+	// 			break
+	// 		}
+
+	// 		log.Fatal("failed to recv message :", err)
+	// 	}
+	// 	fmt.Printf("receiv message from %d content %s\n", msg.UserId, msg.Content)
+	// }
 	// ================================================== //
 
 	// ================================================= //
